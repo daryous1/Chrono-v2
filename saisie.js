@@ -173,7 +173,7 @@ const ICONS = {
   drive: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3 11h7M14 11h7M12 15v6"/>',
   rest: '<path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3H9v6"/><circle cx="6.5" cy="11.5" r="1.5"/>'
 };
-const chip = (level, [icon]) => `<span class="chip ${level}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>${text}</span>`;
+const chip = (level, [icon], text) => `<span class="chip ${level}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>${text}</span>`;
 /* l'amplitude affichée sur la carte sert aussi à son alerte */
 function chips(c, list) {
   const amp = c.end - c.start, h = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
