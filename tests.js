@@ -51,4 +51,8 @@ test('heure d’été et jours fériés', () => {
   assert.strictEqual(E.fromWall('2026-07-01T12:00'), E.fromWall('2026-07-01T10:00', true));
   assert(E.holidays(2026).has(E.dayNum('2026-04-06')));
 });
+test('la compensation ne réduit pas un long repos journalier', () => {
+  const r = run([A('W', '2026-12-04T08:00', '2026-12-04T17:00'), A('W', '2026-12-06T08:00', '2026-12-06T17:00'), A('W', '2026-12-08T10:00', '2026-12-08T12:00'), A('W', '2026-12-09T06:00', '2026-12-09T08:00')], { now: '2026-12-09T09:00' }).r;
+  assert(r.weekly[0].paidOn); assert.strictEqual(r.shifts[2].restType, 'normal');
+});
 console.log(n + ' tests réussis');

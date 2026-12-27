@@ -76,7 +76,7 @@ function analyse(state, now) {
   for (const w of weekly) {
     if (w.open || !w.owed) continue;
     const r = gaps.find(r => r.i > w.i && r.cap >= w.owed && r.start < w.deadline);
-    if (r) { r.cap -= w.owed; r.used += w.owed; w.paidOn = r.start; }
+    if (r) { (r.comps || (r.comps = [])).push(w); r.cap -= w.owed; r.used += w.owed; w.paidOn = r.start; }
   }
   weekly.forEach((w, k) => {
     const prev = weekly[k - 1];
@@ -121,9 +121,10 @@ function analyse(state, now) {
     /* repos journalier */
     const isWeekly = gap.dur >= DAY;
     const pending = gap.open && now < s.start + DAY;
+    s.rest = { dur: gap.dur, open: gap.open, comps: gap.comps || [], weekly: weekly.find(w => w.i === i) };
     s.restType = isWeekly ? (gap.dur >= 45 * H ? 'hebdo normal' : 'hebdo réduit') : null;
     if (!isWeekly) {
-      const eff = s.restIn24 - gap.used;
+      const eff = Math.min(s.restIn24, gap.dur - gap.used);
       if (pending && gap.dur < 11 * H) s.restType = 'en cours';
       else if (eff >= 11 * H || (s.split && eff >= 9 * H)) s.restType = 'normal';
       else if (eff >= 9 * H) { s.restType = 'réduit'; if (++reducedCount > 3) alert(t, 'bad', 'Plus de 3 repos journaliers réduits entre deux repos hebdomadaires'); }

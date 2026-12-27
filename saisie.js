@@ -83,7 +83,7 @@ function vSaisie(r) {
       return details('w' + m + w, 'week', !lock && mi === 0 && wi === 0,
         `<b>Semaine du ${w.split('-').reverse().join('/')}</b> <span class="mute">Conduite ${fmt(drive)} · Service ${fmt(work)}${S.archives.weeks[w] ? ' · archivée' : ''}</span>`,
         `<button class="small" data-act="arch-weeks" data-key="${w}">${S.archives.weeks[w] ? 'Réouvrir la semaine' : 'Archiver la semaine (payée)'}</button>` +
-        amps.map(x => ampHtml(x, r, lock)).join(''));
+        amps.map(x => ampHtml(x, r, lock) + restHtml(x, r)).join(''));
     }).join('');
     const label = new Date(m + '-01T00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     return details('m' + m, 'month', mi === 0, `<b class="cap">${label}</b>${mLock ? ' <span class="mute">archivé</span>' : ''}`,
@@ -119,6 +119,35 @@ function ampHtml({ a, c, cont }, r, lock) {
     <label>Autres frais (€)<input type="number" min="0" step="0.01" data-amp="${a.id}" data-al="other" id="${a.id}-other-fee" value="${al.other || ''}" ${dis}></label>
     <p>${mine ? `Total : <b>${eur(shift.fraisTotal)}</b> <span class="mute">${shift.frais.map(f => (f.n > 1 ? f.n + ' × ' : '') + f.nom).join(', ')}</span>` : shift ? '<span class="mute">Frais comptés avec l\'amplitude précédente (moins de 9 h de repos entre les deux).</span>' : ''}</p>
     <button class="small bad" data-act="del" data-id="${a.id}" ${dis}>Supprimer l'amplitude</button></details>`;
+}
+
+/* repos précédant l'amplitude, affiché sous sa carte (liste du plus récent au plus ancien) */
+function restHtml({ a, c }, r) {
+  const i = r.shifts.findIndex(s => s.segs.some(x => x.amp === a.id));
+  if (i < 0) return '';
+  const day = t => dateTxt(t);
+  const line = (cls, title, details) => `<div class="rest ${cls}"><b>${title}</b>${details.map(d => `<span>${d}</span>`).join('')}</div>`;
+  /* coupure de moins de 9 h entre deux amplitudes d'une même journée */
+  const before = S.amplitudes.map(x => calcAmp(x, cfg().utc)).filter(x => x.start < c.start).sort((x, y) => y.start - x.start)[0];
+  if (r.shifts[i].key !== a.id) return before ? line('bad', `Coupure de ${fmt(Math.max(0, c.start - before.end))}`, ['Moins de 9 h : ne compte pas comme repos journalier']) : '';
+  const prev = r.shifts[i - 1];
+  if (!prev) return '';
+  const { rest, restType } = prev;
+  const comps = rest.comps.map(w => `<span class="ok">Inclut la compensation de ${fmt(w.owed)} (repos réduit du ${day(w.start)})</span>`);
+  const w = rest.weekly;
+  if (w) {
+    const comp = !w.owed ? [] : [w.paidOn
+      ? `<span class="ok">Réduction de ${fmt(w.owed)} compensée le ${day(w.paidOn)}</span>`
+      : `<span class="${now() > w.deadline ? 'bad' : 'warn'}">${fmt(w.owed)} à compenser avant le ${day(w.deadline - 1)}${now() > w.deadline ? ' : délai dépassé' : ''}</span>`];
+    return line(w.reduced ? 'warn' : 'ok', `Repos hebdomadaire ${w.reduced ? 'réduit' : 'normal'} · ${fmt(rest.dur)}`, [...comp, ...comps, 'Compteur des repos journaliers réduits remis à 0']);
+  }
+  const type = { normal: ['ok', 'normal'], 'réduit': ['warn', 'réduit'], insuffisant: ['bad', 'insuffisant'] }[restType] || ['', restType];
+  const notes = [];
+  if (restType === 'normal' && prev.split && prev.restIn24 < 660) notes.push('Fractionné (3 h + 9 h)');
+  if (prev.restIn24 < rest.dur && restType !== 'normal') notes.push(`${fmt(Math.max(0, prev.restIn24))} dans les 24 h suivant la prise de service`);
+  const n = prev.reducedBefore;
+  notes.push(`<span class="${n > 3 ? 'bad' : n === 3 ? 'warn' : ''}">Repos journaliers réduits cette semaine : ${n} / 3</span>`);
+  return line(type[0], `Repos journalier ${type[1]} · ${fmt(rest.dur)}`, [...notes, ...comps]);
 }
 
 /* redessine en gardant le champ actif */

@@ -1,4 +1,9 @@
-# Chrono SPL 3.1
+# Chrono SPL 3.2
+
+## Nouveau en 3.2
+Dans la saisie chrono, chaque repos s'affiche sous la journée qu'il précède : journalier ou hebdomadaire, normal ou réduit,
+compensation et compteur des repos journaliers réduits (remis à 0 après un repos hebdomadaire).
+Mise à jour : remplacez les fichiers à la même adresse, puis ouvrez l'application deux fois. Vos données sont conservées.
 
 ## Passer de la v2.6 à la 3.1
 - Exportez d'abord une sauvegarde JSON dans la v2.6, puis restaurez-la dans la 3.1 (Réglages).
