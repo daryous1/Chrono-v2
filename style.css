@@ -48,3 +48,6 @@ summary{cursor:pointer;padding:6px 0}summary span{display:block}.cap{text-transf
 .rest{margin:8px 6px 0;padding:4px 10px;border-left:4px solid var(--line);font-size:13px}.rest span{display:block}.rest b{display:block;font-size:14px}
 .rest.ok,.rest.warn,.rest.bad{color:var(--fg)}.rest.ok{border-color:var(--ok)}.rest.warn{border-color:var(--warn)}.rest.bad{border-color:var(--bad)}.rest.bad b{color:var(--bad)}.rest.ok b,.rest.warn b{color:var(--fg)}.rest b.ok,.rest span.ok{color:var(--ok)}
 summary .totals span{display:inline-block;margin-right:10px;font-size:13px;color:var(--mute)}summary .totals span.bad{color:var(--bad);font-weight:600}
+summary .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+summary .chips .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid currentColor;border-radius:99px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}

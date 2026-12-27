@@ -1,4 +1,4 @@
-# Chrono SPL 3.4
+# Chrono SPL 3.5
 
 ## Nouveau en 3.3
 - Saisie chrono regroupée par semaine civile (lundi 0 h à dimanche 24 h), avec conduite 56 h, conduite 2 semaines 90 h,

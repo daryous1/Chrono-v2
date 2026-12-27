@@ -65,7 +65,10 @@ function analyse(state, now) {
     else shifts.push({ key: x.id, start: x.s, end: x.e, segs: [x] });
   }
   const alerts = [];
-  const alert = (t, level, msg) => alerts.push({ t, level, msg });
+  const alert = (t, level, msg, tag) => alerts.push({ t, level, msg, tag });
+  /* étiquette courte : [icône, texte « constaté/limite »] */
+  const hh = m => `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`;
+  const tag = (icon, label, v, max) => [icon, `${label} ${hh(v)}/${hh(max)}`];
 
   /* repos = intervalles sans activité */
   const gaps = shifts.map((s, i) => {
@@ -113,13 +116,13 @@ function analyse(state, now) {
     s.ongoing = gap.open && now - s.end < 9 * H;
     s.restIn24 = Math.min(gap.end, s.start + DAY) - s.end;
     const t = s.start;
-    if (s.amplitude > 900) alert(t, 'bad', `Amplitude ${fmt(s.amplitude)} (seuil 15 h)`);
-    if (s.maxCont > 270) alert(t, 'bad', `Conduite continue ${fmt(s.maxCont)} sans pause réglementaire (max 4 h 30)`);
-    if (s.drive > 600) alert(t, 'bad', `Conduite journalière ${fmt(s.drive)} (max 10 h)`);
-    if (s.service > s.maxService) alert(t, 'bad', `Temps de service ${fmt(s.service)} (max ${s.maxService / 60} h${s.early ? ', travail entre 0 h et 5 h' : ''})`);
-    if (s.maxRun > 360) alert(t, 'bad', 'Plus de 6 h de travail consécutives sans pause');
-    else if (s.service > 540 && pauses < 45) alert(t, 'warn', 'Plus de 9 h de travail : 45 min de pause attendues');
-    else if (s.service > 360 && pauses < 30) alert(t, 'warn', 'Plus de 6 h de travail : 30 min de pause attendues');
+    if (s.amplitude > 900) alert(t, 'bad', `Amplitude ${fmt(s.amplitude)} (seuil 15 h)`, ['am']);
+    if (s.maxCont > 270) alert(t, 'bad', `Conduite continue ${fmt(s.maxCont)} sans pause réglementaire (max 4 h 30)`, tag('pause', 'Pause', s.maxCont, 270));
+    if (s.drive > 600) alert(t, 'bad', `Conduite journalière ${fmt(s.drive)} (max 10 h)`, tag('drive', 'Cond.', s.drive, 600));
+    if (s.service > s.maxService) alert(t, 'bad', `Temps de service ${fmt(s.service)} (max ${s.maxService / 60} h${s.early ? ', travail entre 0 h et 5 h' : ''})`, tag('work', 'TTE', s.service, s.maxService));
+    if (s.maxRun > 360) alert(t, 'bad', 'Plus de 6 h de travail consécutives sans pause', tag('pause', 'Pause', s.maxRun, 360));
+    else if (s.service > 540 && pauses < 45) alert(t, 'warn', 'Plus de 9 h de travail : 45 min de pause attendues', tag('pause', 'Pause prise', pauses, 45));
+    else if (s.service > 360 && pauses < 30) alert(t, 'warn', 'Plus de 6 h de travail : 30 min de pause attendues', tag('pause', 'Pause prise', pauses, 30));
     /* repos journalier */
     const isWeekly = gap.dur >= DAY;
     const pending = gap.open && now < s.start + DAY;
@@ -129,8 +132,8 @@ function analyse(state, now) {
       const eff = Math.min(s.restIn24, gap.dur - gap.used);
       if (pending && gap.dur < 11 * H) s.restType = 'en cours';
       else if (eff >= 11 * H || (s.split && eff >= 9 * H)) s.restType = 'normal';
-      else if (eff >= 9 * H) { s.restType = 'réduit'; if (++reducedCount > 3) alert(t, 'bad', 'Plus de 3 repos journaliers réduits entre deux repos hebdomadaires'); }
-      else { s.restType = 'insuffisant'; alert(t, 'bad', `Repos journalier de ${fmt(Math.max(0, s.restIn24))} dans les 24 h (min 9 h)`); }
+      else if (eff >= 9 * H) { s.restType = 'réduit'; if (++reducedCount > 3) alert(t, 'bad', 'Plus de 3 repos journaliers réduits entre deux repos hebdomadaires', ['rest', `Repos réduits ${reducedCount}/3`]); }
+      else { s.restType = 'insuffisant'; alert(t, 'bad', `Repos journalier de ${fmt(Math.max(0, s.restIn24))} dans les 24 h (min 9 h)`, tag('rest', 'Repos', Math.max(0, s.restIn24), 540)); }
     }
     s.reducedBefore = reducedCount;
     if (isWeekly) reducedCount = 0;
@@ -170,7 +173,7 @@ function analyse(state, now) {
   const weeks = {};
   const wk = m => weeks[m] || (weeks[m] = { drive: 0, service: 0, ext: 0 });
   for (const d in days) { const w = wk(monday(+d)); w.drive += days[d].drive; w.service += days[d].service; }
-  for (const s of shifts) if (s.drive > 540) { const m = monday(dayIdx(s.start)), w = wk(m); if (++w.ext > 2) alert(s.start, 'bad', 'Plus de 2 journées de conduite au-delà de 9 h dans la semaine'); }
+  for (const s of shifts) if (s.drive > 540) { const m = monday(dayIdx(s.start)), w = wk(m); if (++w.ext > 2) alert(s.start, 'bad', 'Plus de 2 journées de conduite au-delà de 9 h dans la semaine', ['drive', `10h ${w.ext}/2`]); }
   const maxWeek = cfg.profil === 'long' ? 56 * H : 52 * H;
   for (const m in weeks) {
     const w = weeks[m], two = w.drive + (weeks[m - 7]?.drive || 0), t = midnight(+m);
