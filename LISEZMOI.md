@@ -1,4 +1,4 @@
-# Chrono SPL 3.3
+# Chrono SPL 3.4
 
 ## Nouveau en 3.3
 - Saisie chrono regroupée par semaine civile (lundi 0 h à dimanche 24 h), avec conduite 56 h, conduite 2 semaines 90 h,
@@ -33,7 +33,7 @@ Vos données restent sur le téléphone. Exportez une sauvegarde régulièrement
 - Une journée se termine après 9 h de repos.
 - Service = conduite + travail + disponibilité (option). Limite 12 h, ou 10 h si travail entre 0 h et 5 h.
 - Frais (lecture du protocole) : repas si l'amplitude couvre 11 h 45-14 h 15 ou 18 h 45-21 h 15 ; casse-croûte coché d'office si début avant 5 h (décochable) ;
-  repas de nuit si 4 h de service entre 22 h et 7 h ; découcher selon la case cochée. Autres montants : champ « Autres frais ».
+  repas unique de nuit si 4 h de service entre 22 h et 7 h, sans repas, casse-croûte ni grand déplacement le même jour ; découcher selon la case cochée. Autres montants : champ « Autres frais ».
 - Nuit : 20 % du taux d'embauche 150M, de 21 h à 6 h.
 - Dimanches et fériés : indemnité forfaitaire selon la durée (moins de 3 h, ou 3 h et plus). 1er mai : +100 %.
 - Barèmes de décembre 2026 et janvier 2027 appliqués par date. Les accords du 3 novembre 2026 ne s'imposent pas

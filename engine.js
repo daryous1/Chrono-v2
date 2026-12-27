@@ -146,7 +146,7 @@ function analyse(state, now) {
       if (lunch) add('REPAS'); if (dinner) add('REPAS');
       const cc = force ?? (!prevAway && (local(s.start) % DAY) < 300);
       if (cc) add('CC');
-      else if (s.segs.filter(svc).reduce((n, x) => n + inWindow(x.s, x.e, 22 * H, 7 * H), 0) >= 240) add('NUIT');
+      else if (!items.REPAS && s.segs.filter(svc).reduce((n, x) => n + inWindow(x.s, x.e, 22 * H, 7 * H), 0) >= 240) add('NUIT');
     }
     if (s.away && force) add('CC');
     const bar = pick(FRAIS, dayStr(dayIdx(s.start)));

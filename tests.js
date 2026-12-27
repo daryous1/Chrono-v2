@@ -61,4 +61,10 @@ test('semaine civile : dimanche soir et lundi matin séparés, moyenne du trimes
   assert.strictEqual(r.weeks[m - 7].drive, 120); assert.strictEqual(r.weeks[m].drive, 120);
   assert.strictEqual(r.quarters['2026-T4'].n, 14);
 });
+test('repas unique de nuit : jamais avec un repas ni un grand déplacement', () => {
+  const codes = (a, meta) => run([a], meta ? { meta: { [a.id]: meta } } : {}).r.shifts[0].frais.map(f => f.code).join();
+  assert.strictEqual(codes(A('W', '2026-12-07T22:00', '2026-12-08T04:00')), 'NUIT');
+  assert.strictEqual(codes(A('W', '2026-12-07T18:00', '2026-12-08T03:00')), 'REPAS');
+  assert.strictEqual(codes(A('W', '2026-12-07T22:00', '2026-12-08T04:00'), { away: true }), 'GD1');
+});
 console.log(n + ' tests réussis');
