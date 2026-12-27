@@ -47,3 +47,4 @@ summary{cursor:pointer;padding:6px 0}summary span{display:block}.cap{text-transf
 @media print{nav,header span,.noprint{display:none!important}:root{--bg:#fff;--card:#fff;--fg:#000;--mute:#444;--line:#bbb}}
 .rest{margin:8px 6px 0;padding:4px 10px;border-left:4px solid var(--line);font-size:13px}.rest span{display:block}.rest b{display:block;font-size:14px}
 .rest.ok,.rest.warn,.rest.bad{color:var(--fg)}.rest.ok{border-color:var(--ok)}.rest.warn{border-color:var(--warn)}.rest.bad{border-color:var(--bad)}.rest.bad b{color:var(--bad)}.rest.ok b,.rest.warn b{color:var(--fg)}.rest b.ok,.rest span.ok{color:var(--ok)}
+summary .totals span{display:inline-block;margin-right:10px;font-size:13px;color:var(--mute)}summary .totals span.bad{color:var(--bad);font-weight:600}

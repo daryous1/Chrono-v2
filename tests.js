@@ -55,4 +55,10 @@ test('la compensation ne réduit pas un long repos journalier', () => {
   const r = run([A('W', '2026-12-04T08:00', '2026-12-04T17:00'), A('W', '2026-12-06T08:00', '2026-12-06T17:00'), A('W', '2026-12-08T10:00', '2026-12-08T12:00'), A('W', '2026-12-09T06:00', '2026-12-09T08:00')], { now: '2026-12-09T09:00' }).r;
   assert(r.weekly[0].paidOn); assert.strictEqual(r.shifts[2].restType, 'normal');
 });
+test('semaine civile : dimanche soir et lundi matin séparés, moyenne du trimestre', () => {
+  const { r } = run([A('D', '2026-12-13T22:00', '2026-12-14T02:00')], { now: '2026-12-15T00:00' });
+  const m = E.monday(E.dayNum('2026-12-14'));
+  assert.strictEqual(r.weeks[m - 7].drive, 120); assert.strictEqual(r.weeks[m].drive, 120);
+  assert.strictEqual(r.quarters['2026-T4'].n, 14);
+});
 console.log(n + ' tests réussis');

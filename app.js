@@ -52,6 +52,9 @@ function vJour(r) {
   ${gauge('Conduite de la semaine', st.week, 56 * 60, fmt(st.weekLeft))}
   ${gauge('Conduite sur 2 semaines', st.two, 90 * 60, fmt(Math.max(0, 90 * 60 - st.two)))}
   ${gauge('Service de la semaine', st.weekService, r.maxWeek, fmt(Math.max(0, r.maxWeek - st.weekService)))}
+  ${st.quarter ? gauge(`Moyenne de service du trimestre (max ${r.avgWeek / 60} h)`, st.quarter.avg, r.avgWeek, fmt(st.quarter.avg)) : ''}
+  ${st.quarter ? `<p class="mute">Trimestre : ${fmt(st.quarter.service)} sur ${st.quarter.max / 60} h (${st.quarter.n} semaines)</p>` : ''}
+  <p class="mute">Semaines comptées du lundi 0 h au dimanche 24 h.</p>
   <p class="mute">Extensions à 10 h restantes cette semaine : ${st.extLeft}</p></section>
   <section><h2>Échéances de repos</h2><ul>
   ${rest ? `<li><span>Commencer le repos normal (11 h) avant</span><b>${when(rest.normal)}</b></li>

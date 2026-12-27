@@ -27,6 +27,8 @@ function calcAmp(amp, utc) {
 function derive(S) {
   const utc = !!S.cfg.utc;
   S.acts = []; S.meta = {};
+  /* les semaines archivées sont repérées par leur lundi */
+  S.archives.weeks = Object.fromEntries(Object.entries(S.archives.weeks).map(([k, v]) => [Engine.dayStr(Engine.monday(Engine.dayNum(k))), v]));
   for (const amp of S.amplitudes) {
     calcAmp(amp, utc).rows.forEach((r, i) => {
       if (r.d) S.acts.push({ id: `${amp.id}-${i}d`, amp: amp.id, t: 'D', s: r.s, e: r.s + r.d });
@@ -58,11 +60,9 @@ function vSaisie(r) {
   /* suivi 4 h 30, ligne par ligne */
   let cont = 0, had15 = false, last = 0;
   const pause = p => { if (p >= 45 || (p >= 30 && had15)) { cont = 0; had15 = false; } else if (p >= 15) had15 = true; };
-  let rest = 0, group = null;
   for (const x of list) {
-    /* une nouvelle « semaine de travail » commence après 24 h de repos, comme en v2.6 */
-    if (!group || x.c.start - group.end >= 1440) group = { key: x.a.date };
-    group.end = x.c.end; x.week = group.key;
+    /* semaine civile : lundi 00 h à dimanche 24 h */
+    x.week = Engine.dayStr(Engine.monday(Engine.dayNum(x.a.date)));
     x.cont = x.c.rows.map(row => {
       if (row.d + row.o === 0) return 0;
       pause(row.s - last);
@@ -79,9 +79,7 @@ function vSaisie(r) {
     const mLock = !!S.archives.months[m];
     const body = Object.entries(weeks).sort((a, b) => b[0].localeCompare(a[0])).map(([w, amps], wi) => {
       const lock = mLock || !!S.archives.weeks[w];
-      const drive = amps.reduce((n, x) => n + x.c.drive, 0), work = amps.reduce((n, x) => n + x.c.drive + x.c.other, 0);
-      return details('w' + m + w, 'week', !lock && mi === 0 && wi === 0,
-        `<b>Semaine du ${w.split('-').reverse().join('/')}</b> <span class="mute">Conduite ${fmt(drive)} · Service ${fmt(work)}${S.archives.weeks[w] ? ' · archivée' : ''}</span>`,
+      return details('w' + m + w, 'week', !lock && mi === 0 && wi === 0, weekHead(w, r),
         `<button class="small" data-act="arch-weeks" data-key="${w}">${S.archives.weeks[w] ? 'Réouvrir la semaine' : 'Archiver la semaine (payée)'}</button>` +
         amps.map(x => ampHtml(x, r, lock) + restHtml(x, r)).join(''));
     }).join('');
@@ -121,6 +119,17 @@ function ampHtml({ a, c, cont }, r, lock) {
     <button class="small bad" data-act="del" data-id="${a.id}" ${dis}>Supprimer l'amplitude</button></details>`;
 }
 
+/* totaux de la semaine civile, journées à cheval sur minuit comprises */
+function weekHead(w, r) {
+  const m = Engine.dayNum(w), t = r.weeks[m] || { drive: 0, service: 0 };
+  const two = t.drive + (r.weeks[m - 7]?.drive || 0);
+  const item = (label, v, max) => `<span class="${v > max ? 'bad' : ''}">${label} ${fmt(v)} / ${max / 60} h</span>`;
+  const short = d => Engine.dayStr(d).split('-').reverse().slice(0, 2).join('/');
+  const q = Object.entries(r.quarters).find(([k]) => k === Engine.dayStr(m + 3).slice(0, 4) + '-T' + Math.ceil(+Engine.dayStr(m + 3).slice(5, 7) / 3))?.[1];
+  return `<b>Semaine du lun. ${short(m)} au dim. ${short(m + 6)}</b>${S.archives.weeks[w] ? ' <span class="mute">archivée</span>' : ''}
+    <span class="totals">${item('Conduite', t.drive, 3360)}${item('Conduite 2 sem.', two, 5400)}${item('Service', t.service, r.maxWeek)}${q ? item('Moy. trimestre', q.avg, r.avgWeek) : ''}</span>`;
+}
+
 /* repos précédant l'amplitude, affiché sous sa carte (liste du plus récent au plus ancien) */
 function restHtml({ a, c }, r) {
   const i = r.shifts.findIndex(s => s.segs.some(x => x.amp === a.id));
@@ -146,7 +155,7 @@ function restHtml({ a, c }, r) {
   if (restType === 'normal' && prev.split && prev.restIn24 < 660) notes.push('Fractionné (3 h + 9 h)');
   if (prev.restIn24 < rest.dur && restType !== 'normal') notes.push(`${fmt(Math.max(0, prev.restIn24))} dans les 24 h suivant la prise de service`);
   const n = prev.reducedBefore;
-  notes.push(`<span class="${n > 3 ? 'bad' : n === 3 ? 'warn' : ''}">Repos journaliers réduits cette semaine : ${n} / 3</span>`);
+  notes.push(`<span class="${n > 3 ? 'bad' : n === 3 ? 'warn' : ''}">Repos journaliers réduits depuis le repos hebdo : ${n} / 3</span>`);
   return line(type[0], `Repos journalier ${type[1]} · ${fmt(rest.dur)}`, [...notes, ...comps]);
 }
 

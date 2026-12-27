@@ -1,4 +1,10 @@
-# Chrono SPL 3.2
+# Chrono SPL 3.3
+
+## Nouveau en 3.3
+- Saisie chrono regroupée par semaine civile (lundi 0 h à dimanche 24 h), avec conduite 56 h, conduite 2 semaines 90 h,
+  service hebdomadaire et moyenne du trimestre.
+- Moyenne du trimestre : 53 h (grand routier) ou 50 h (courte distance) x nombre de semaines du trimestre civil.
+  Une semaine à cheval sur deux trimestres est rattachée à celui de son jeudi. Les absences ne sont pas comptées.
 
 ## Nouveau en 3.2
 Dans la saisie chrono, chaque repos s'affiche sous la journée qu'il précède : journalier ou hebdomadaire, normal ou réduit,

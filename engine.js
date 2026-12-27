@@ -28,6 +28,8 @@ const weekday = d => (d + 3) % 7;           // 0 = lundi
 const monday = d => d - weekday(d);
 const midnight = d => fromWall(dayStr(d) + 'T00:00');
 
+const quarterKey = m => { const d = dayStr(m + 3); return d.slice(0, 4) + '-T' + Math.ceil(+d.slice(5, 7) / 3); };
+
 /* minutes de [s,e] tombant chaque jour dans la plage locale [a,b] (b<=a : à cheval sur minuit) */
 function inWindow(s, e, a, b) {
   const ls = local(s), le = ls + (e - s);
@@ -176,8 +178,23 @@ function analyse(state, now) {
     if (two > 90 * H) alert(t, 'bad', `Conduite sur deux semaines ${fmt(two)} (max 90 h)`);
     if (w.service > maxWeek) alert(t, 'bad', `Temps de service hebdomadaire ${fmt(w.service)} (max ${maxWeek / 60} h)`);
   }
+  /* moyenne par trimestre : semaines du lundi au dimanche, rattachées au trimestre de leur jeudi */
+  const avgWeek = cfg.profil === 'long' ? 53 * H : 50 * H;
+  const quarters = {}, mondays = Object.keys(weeks).map(Number), first = Math.min(...mondays);
+  for (const m of mondays) {
+    const k = quarterKey(m);
+    if (quarters[k]) continue;
+    let from = m; while (quarterKey(from - 7) === k) from -= 7;
+    const list = []; for (let w = from; quarterKey(w) === k; w += 7) list.push(w);
+    const service = list.reduce((n, w) => n + (weeks[w]?.service || 0), 0);
+    const elapsed = list.filter(w => w >= first && w <= monday(dayIdx(now))).length || 1;
+    const q = quarters[k] = { n: list.length, service, elapsed, avg: service / elapsed, max: avgWeek * list.length };
+    const t = midnight(list[list.length - 1]);
+    if (service > q.max) alert(Math.min(t, now), 'bad', `Temps de service du trimestre ${fmt(service)} (moyenne max ${avgWeek / 60} h sur ${q.n} semaines, soit ${q.max / 60} h)`);
+    else if (q.avg > avgWeek) alert(Math.min(t, now), 'warn', `Moyenne du trimestre ${fmt(q.avg)} par semaine (max ${avgWeek / 60} h)`);
+  }
   alerts.sort((a, b) => b.t - a.t);
-  return { cfg, shifts, weekly, weeks, days, alerts, maxWeek };
+  return { cfg, shifts, weekly, weeks, days, alerts, maxWeek, quarters, avgWeek };
 }
 
 /* ---------- tableau de bord ---------- */
@@ -194,7 +211,7 @@ function status(r, now) {
     active, cont, contLeft: Math.max(0, 270 - cont),
     drive, driveMax: extLeft ? 600 : 540, extLeft,
     week: w.drive, weekLeft: Math.max(0, Math.min(56 * H - w.drive, 90 * H - p.drive - w.drive)), two: w.drive + p.drive,
-    weekService: w.service,
+    weekService: w.service, quarter: r.quarters[quarterKey(m)],
     service: active ? active.service : 0, serviceMax: active ? active.maxService : 12 * H,
     restBy: active ? { normal: active.start + 13 * H, reduit: active.start + 15 * H, reducedLeft: Math.max(0, 3 - active.reducedBefore) } : null,
     weeklyBy: lastWeekly ? lastWeekly.end + 144 * H : null,
