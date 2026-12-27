@@ -177,7 +177,7 @@ const chip = (level, [icon, text]) => `<span class="chip ${level}"><svg viewBox=
 /* l'amplitude affichée sur la carte sert aussi à son alerte */
 function chips(c, list) {
   const amp = c.end - c.start, h = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
-  const out = (amp > 900 ? [chip('bad', ['am', `Am ${h(amp)}/15h00`])] : []).concat(list.filter(x => x.tag && x.tag[0] !== 'am').map(x => chip(x.level, x.tag)));
+  const out = (amp > 900 ? [chip('bad', ['am', `${h(amp)}/15h00`])] : []).concat(list.filter(x => x.tag && x.tag[0] !== 'am').map(x => chip(x.level, x.tag)));
   return out.length ? `<span class="chips">${out.join('')}</span>` : '';
 }
 
