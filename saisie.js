@@ -108,13 +108,26 @@ function ampHtml({ a, c, cont }, r, lock) {
   const mine = shift && shift.key === a.id;
   const al_ = mine ? r.alerts.filter(x => x.t === shift.start) : [];
   const cc = al.snack ?? !!shift?.frais.some(f => f.code === 'CC');
-  const inp = (i, f, label, value, type) => `<label>${label}<input ${type === 'time' ? 'type="time"' : 'type="text" inputmode="decimal" placeholder="00.00" autocomplete="off"'} data-amp="${a.id}" data-row="${i}" data-f="${f}" id="${a.id}-${i}-${f}" value="${esc(value)}" ${dis}></label>`;
+const inp = (i, f, label, value, type, iconName) =>
+  `<label>${iconName
+    ? `<svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[iconName]}</svg>`
+    : label}
+  <input ${type === 'time' ? 'type="time"' : 'type="text" inputmode="decimal" placeholder="00.00" autocomplete="off"'}
+  aria-label="${label}" title="${label}"
+  data-amp="${a.id}" data-row="${i}" data-f="${f}"
+  id="${a.id}-${i}-${f}" value="${esc(value)}" ${dis}></label>`;
   const rows = a.rows.map((row, i) => `<div class="line">
-    ${inp(i, 'startTime', 'Début activité', clock(c.rows[i].s), 'time')}${inp(i, 'drive', 'Conduite', row.drive)}${inp(i, 'other', 'Autres tâches', row.other)}${inp(i, 'rest', 'Repos', row.rest)}
-    <div class="row foot"><span class="mute">Fin ${clock(c.rows[i].e)}</span>${cont[i] > 270 ? `<span class="bad">4 h 30 dépassées : ${fmt(cont[i])}</span>` : ''}<button class="small" data-act="rmrow" data-id="${a.id}" data-row="${i}" ${dis} aria-label="Supprimer la ligne">×</button></div></div>`).join('');
+${inp(i, 'startTime', 'Début activité', clock(c.rows[i].s), 'time')}
+${inp(i, 'drive', 'Conduite', row.drive, null, 'drive')}
+${inp(i, 'other', 'Autres tâches', row.other, null, 'work')}
+${inp(i, 'rest', 'Repos', row.rest, null, 'rest')}    <div class="row foot"><span class="mute">Fin ${clock(c.rows[i].e)}</span>${cont[i] > 270 ? `<span class="bad">4 h 30 dépassées : ${fmt(cont[i])}</span>` : ''}<button class="small" data-act="rmrow" data-id="${a.id}" data-row="${i}" ${dis} aria-label="Supprimer la ligne">×</button></div></div>`).join('');
   const chk = (f, label, on) => `<label class="check"><input type="checkbox" data-amp="${a.id}" data-al="${f}" id="${a.id}-${f}" ${on ? 'checked' : ''} ${dis}> ${label}</label>`;
   return `<details class="amp" data-open="${a.id}" ${openSet.has(a.id) ? 'open' : ''}><summary><b>${dateTxt(c.start)} · ${clock(c.start)} → ${endTxt(c, utc)}</b>
-    <span class="mute">Amplitude ${hhmm(c.end - c.start)} · Conduite ${hhmm(c.drive)} · Travail ${hhmm(c.drive + c.other)}</span>
+<span class="chips">
+  ${chip('', ['am', hhmm(c.end - c.start).replace(':', 'h')])}
+  ${chip('', ['drive', hhmm(c.drive).replace(':', 'h')])}
+  ${chip('', ['work', hhmm(c.drive + c.other).replace(':', 'h')])}
+</span>
     ${chips(c, al_)}</summary>
     <p class="mute">Durées au format HH.MM (01.25 = 1 h 25).</p>${rows}
     <p class="bad">${c.invalid ? 'Format invalide : utilisez HH.MM (ex. 01.25).' : ''}</p>
@@ -169,7 +182,7 @@ function restHtml({ a, c }, r) {
 const ICONS = {
   am: '<path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/>',
   work: '<path d="M5 19 17 7M19 19 7 7M14 4l6 6M10 4 4 10"/>',
-  pause: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
   drive: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3 11h7M14 11h7M12 15v6"/>',
   rest: '<path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3H9v6"/><circle cx="6.5" cy="11.5" r="1.5"/>'
 };
@@ -177,7 +190,8 @@ const chip = (level, [icon, text]) => `<span class="chip ${level}"><svg viewBox=
 /* l'amplitude affichée sur la carte sert aussi à son alerte */
 function chips(c, list) {
   const amp = c.end - c.start, h = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
-  const out = (amp > 900 ? [chip('bad', ['am', `${h(amp)}/15h00`])] : []).concat(list.filter(x => x.tag && x.tag[0] !== 'am').map(x => chip(x.level, x.tag)));
+  const out = (amp > 900 ? [chip('bad', ['am', `${h(amp)}/15h00`])] : []).concat(list.filter(x => x.tag && x.tag[0] !== 'am').map(x => chip(x.level, x.tag
+)));
   return out.length ? `<span class="chips">${out.join('')}</span>` : '';
 }
 

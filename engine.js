@@ -117,12 +117,12 @@ function analyse(state, now) {
     s.restIn24 = Math.min(gap.end, s.start + DAY) - s.end;
     const t = s.start;
     if (s.amplitude > 900) alert(t, 'bad', `Amplitude ${fmt(s.amplitude)} (seuil 15 h)`, ['am']);
-    if (s.maxCont > 270) alert(t, 'bad', `Conduite continue ${fmt(s.maxCont)} sans pause réglementaire (max 4 h 30)`, tag('pause', 'Pause', s.maxCont, 270));
-    if (s.drive > 600) alert(t, 'bad', `Conduite journalière ${fmt(s.drive)} (max 10 h)`, tag('drive', 'Cond.', s.drive, 600));
-    if (s.service > s.maxService) alert(t, 'bad', `Temps de service ${fmt(s.service)} (max ${s.maxService / 60} h${s.early ? ', travail entre 0 h et 5 h' : ''})`, tag('work', 'TTE', s.service, s.maxService));
-    if (s.maxRun > 360) alert(t, 'bad', 'Plus de 6 h de travail consécutives sans pause', tag('pause', 'Pause', s.maxRun, 360));
-    else if (s.service > 540 && pauses < 45) alert(t, 'warn', 'Plus de 9 h de travail : 45 min de pause attendues', tag('pause', 'Pause prise', pauses, 45));
-    else if (s.service > 360 && pauses < 30) alert(t, 'warn', 'Plus de 6 h de travail : 30 min de pause attendues', tag('pause', 'Pause prise', pauses, 30));
+    if (s.maxCont > 270) alert(t, 'bad', `Conduite continue ${fmt(s.maxCont)} sans pause réglementaire (max 4 h 30)`, tag('pause', '', s.maxCont, 270));
+    if (s.drive > 600) alert(t, 'bad', `Conduite journalière ${fmt(s.drive)} (max 10 h)`, tag('drive', '', s.drive, 600));
+    if (s.service > s.maxService) alert(t, 'bad', `Temps de service ${fmt(s.service)} (max ${s.maxService / 60} h${s.early ? ', travail entre 0 h et 5 h' : ''})`, tag('work', '', s.service, s.maxService));
+    if (s.maxRun > 360) alert(t, 'bad', 'Plus de 6 h de travail consécutives sans pause', tag('pause', '', s.maxRun, 360));
+    else if (s.service > 540 && pauses < 45) alert(t, 'warn', 'Plus de 9 h de travail : 45 min de pause attendues', tag('pause', '', pauses, 45));
+    else if (s.service > 360 && pauses < 30) alert(t, 'warn', 'Plus de 6 h de travail : 30 min de pause attendues', tag('pause', '', pauses, 30));
     /* repos journalier */
     const isWeekly = gap.dur >= DAY;
     const pending = gap.open && now < s.start + DAY;
